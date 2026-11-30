@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>UrbanWellness Explorer: Green Space, Blue Space &amp; Mental Health</title>
+<meta name="description" content="Real neighborhood-level results, 2015 to 2023: where green and blue space relate to how people feel, and where the story changes by place and by year.">
+<link rel="stylesheet" href="maplibre-gl.css">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="style.css?v=22">
+</head>
+<body>
+
+<header id="topbar">
+  <div class="brand">
+    <span class="brand-mark">◍</span>
+    <div>
+      <div class="brand-title">UrbanWellness Explorer</div>
+      <div class="brand-sub">Real results, place by place · 2015–2023</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <a class="pill-btn" href="../index.html" id="storyLink" style="text-decoration:none">&larr; Story</a>
+    <a class="pill-btn" href="timelapse.html" id="tlLink" style="text-decoration:none">Time-lapse</a>
+    <button id="compareBtn" class="pill-btn">Compare two maps</button>
+    <button id="sourcesBtn" class="pill-btn">Sources</button>
+  </div>
+</header>
+
+<div id="app">
+  <aside id="rail">
+
+    <div class="rail-section">
+      <div class="rail-label">Year</div>
+      <div class="year-row" id="yearRow">
+        <button data-yr="2015">2015</button>
+        <button data-yr="2016">2016</button>
+        <button data-yr="2017">2017</button>
+        <button data-yr="2023" class="active">2023 (newest)</button>
+      </div>
+      <div class="rail-note" id="yearNote">2023 is the newest year. It covers three whole counties (Atlanta, Miami, Los Angeles), one dot per census tract. 2015–2017 covers 185 cities across the country.</div>
+    </div>
+
+    <div class="rail-section" id="modelSection">
+      <div class="rail-label">How detailed?</div>
+      <div class="year-row" id="modelRow">
+        <button data-m="gwr" class="active">Simple</button>
+        <button data-m="mgwr">Detailed</button>
+      </div>
+      <div class="rail-note" id="modelNote"></div>
+    </div>
+
+    <div class="rail-section" id="citySection">
+      <div class="rail-label">Choose a city</div>
+      <div class="city-card active" data-city="atlanta" data-lon="-84.39" data-lat="33.75" data-zoom="10">
+        <div class="city-name">Atlanta <span class="tag">Fulton County, GA</span></div>
+        <div class="city-stats"><span id="atlN">316 tracts</span></div>
+      </div>
+      <div class="city-card" data-city="miami" data-lon="-80.19" data-lat="25.77" data-zoom="10">
+        <div class="city-name">Miami <span class="tag">Miami-Dade County, FL</span></div>
+        <div class="city-stats"><span id="miaN">691 tracts</span></div>
+      </div>
+      <div class="city-card" data-city="la" data-lon="-118.25" data-lat="34.02" data-zoom="9">
+        <div class="city-name">Los Angeles <span class="tag">LA County, CA</span></div>
+        <div class="city-stats"><span id="laN">2,453 tracts</span></div>
+      </div>
+    </div>
+
+    <div class="rail-section">
+      <div class="rail-label">Show me</div>
+      <select id="layerSelect">
+        <option value="greenex" selected>Green space's link to distress</option>
+        <option value="blueex">Blue space's link to distress</option>
+        <option value="r2" id="r2Opt">How well the local model fits</option>
+        <option value="fmd">Frequent mental distress (%)</option><option value="pmrel" id="pmrelOpt">Fine particles compared with the rest of this county</option><option value="lstrel" id="lstrelOpt">Heat compared with the rest of this county</option><option value="ge" id="geOpt">Green space exposure (used in the models)</option><option value="bl" id="blOpt">Blue space exposure (open water within 500 m)</option><option value="gc" id="gcOpt">Green cover (share of tract)</option><option value="hot" id="hotOpt">Hot and low-green tracts</option><option value="triple" id="tripleOpt">Triple burden: hot, low-green, high distress</option><option value="lst" id="lstOpt">Summer heat (absolute °C)</option><option value="pm" id="pmOpt">Fine particles, PM2.5 (2023, same scale in every county)</option>
+      </select>
+      <label class="toggle-row" id="sigRow"><input type="checkbox" id="sigOnly"> Only show statistically significant places</label>
+      <div class="rail-note" id="matchNote"></div>
+      <label class="toggle-row"><input type="checkbox" id="showUrban" checked> Show 2020 Census urban areas</label>
+      <label class="toggle-row"><input type="checkbox" id="showCity" checked> Show outline</label>
+      <label class="toggle-row" id="showOthersRow"><input type="checkbox" id="showOthers"> Show outlines of the first study's other cities</label>
+    </div>
+
+    <div class="rail-section">
+      <div class="rail-label">Basemap</div>
+      <div class="basemap-row">
+        <button class="bm-btn active" data-style="dark">Dark</button>
+        <button class="bm-btn" data-style="light">Light</button>
+        <button class="bm-btn" data-style="topo">Topo</button>
+        <button class="bm-btn" data-style="streets">Streets</button>
+        <button class="bm-btn" data-style="imagery">Imagery</button>
+        <button class="bm-btn" data-style="plain">None</button>
+      </div>
+    </div>
+  </aside>
+
+  <main id="mapWrap">
+    <div id="map"></div>
+  <div id="bmNotice" class="hidden" role="status"></div>
+    <div id="legend">
+      <div id="legendTitle">Green space's link to distress</div>
+      <div class="legend-row">
+        <span id="legendMin"></span>
+        <div id="legendGradient"></div>
+        <span id="legendMax"></span>
+      </div>
+      <div id="legendRange"></div>
+      <div id="legendNote"></div>
+    </div>
+    <div id="tractCard" class="hidden">
+      <button id="tractClose">✕</button>
+      <div id="tractBody"></div>
+    </div>
+  </main>
+
+  <main id="compareWrap" class="hidden">
+    <div class="compare-toolbar">
+      <div class="compare-pick">
+        <select id="cmpCityL"><option value="atlanta">Atlanta</option><option value="miami">Miami</option><option value="la">Los Angeles</option></select>
+        <select id="cmpYearL"><option>2015</option><option>2016</option><option>2017</option><option selected>2023</option></select>
+      </div>
+      <div class="compare-layer">
+        <select id="cmpLayer"><option value="gd" selected>Green space: direction (significant tracts)</option><option value="bd">Blue space: direction (significant tracts)</option><option value="gt">Green space: strength of evidence (t)</option><option value="bt">Blue space: strength of evidence (t)</option><option value="r2">Model fit (R²)</option></select>
+      </div>
+      <div class="compare-pick">
+        <select id="cmpCityR"><option value="atlanta">Atlanta</option><option value="miami">Miami</option><option selected value="la">Los Angeles</option></select>
+        <select id="cmpYearR"><option>2015</option><option>2016</option><option>2017</option><option selected>2023</option></select>
+      </div>
+    </div>
+    <div class="compare-warn" id="cmpWarn" style="display:none"></div>
+    <div class="compare-panels">
+      <div class="compare-panel"><div id="mapL" class="cmp-map"></div><div class="cmp-caption" id="capL"></div></div>
+      <div class="compare-panel"><div id="mapR" class="cmp-map"></div><div class="cmp-caption" id="capR"></div></div>
+    </div>
+    <div class="compare-legend" id="cmpLegend"></div>
+    <p class="compare-note">Direction and strength-of-evidence colors use the same test and the same scale in every panel (|t| &gt; 1.96), so panels from either study are comparable in direction and evidence, not in coefficient size. Gray = not significant. Very dark = no local estimate (blue space in Los Angeles, 2023, is one county-wide term). 2015 to 2017 use that year's GWR model. 2023 uses the Simple (GWR) model.</p>
+  </main>
+</div>
+
+<div id="sourcesDrawer" class="drawer hidden">
+  <div class="drawer-inner">
+    <button id="sourcesClose" class="pill-btn">Close ✕</button>
+    <h2>Where this comes from</h2>
+    <p>Every dot is a real model result from the two studies. Nothing is invented or averaged by hand. Numbers that are not in the data are not shown.</p>
+
+    <h3>The two studies</h3>
+    <ul>
+      <li><b>2015 to 2017 (first study, published 2026):</b> 185 U.S. cities, about 17,900 census tracts per year. Outcome data come from the CDC 500 Cities project (model-based estimates for the tracts inside the cities it lists). Ipede et al., <i>Urban Oases: The Critical Role of Green and Blue Spaces in Mental Well-Being</i>, <i>Sustainability</i> 18(2), 2026.</li>
+      <li><b>2023 (second study, a pilot for the 2015 to 2023 panel):</b> 3,460 census tracts, every tract in Fulton County GA (Atlanta), Miami-Dade County FL and Los Angeles County CA. Exposure is measured for each tract separately. Outcome data come from CDC PLACES (model-based estimates). It adds the Detailed model (MGWR) and summer surface temperature. Smoking, binge drinking, income and education are in both studies.</li>
+    </ul>
+
+    <h3>Can the two studies be compared?</h3>
+    <p>Partly. Results in both studies are mapped by census tract, and the same census tracts appear in both: 86 of Atlanta's, all 100 of Miami's and 1,415 of Los Angeles's first-study tracts are also in the 2023 data. What differs is how nature was measured. The first study measured green and blue space once for each city and gave every tract of that city the same value, and its blue space measure is defined differently (the first paper's limitations discuss this). The second study measures both for every tract. The models and units differ too. So coefficient sizes cannot be compared across the studies. Direction and statistical significance can, with care, and Compare and Time-lapse color tracts that way. The first study only has data for tracts the CDC 500 Cities project reports, so it covers part of each county (Atlanta 90 of 316, Miami 100 of 691, Los Angeles about 1,418 of 2,453).</p>
+    
+
+    <h3>"Simple" vs "Detailed" (2023 only)</h3>
+    <p>Both look at the same tracts. Simple is GWR (geographically weighted regression): one scale for every factor. Detailed is MGWR (multiscale GWR): each factor gets its own scale. By AICc (lower is better), the two are nearly tied in Atlanta (Simple 1061.3, Detailed 1066.6), and Detailed is strongly preferred in Miami (1068.2 vs 1114.6). For Los Angeles the Detailed model could not be fit, because blue space is zero in 89% of tracts, so only the Simple map is shown. In the Los Angeles Simple model, blue space is entered once for the whole county (an ordinary regression), the rest is fitted locally, and only green space varies by tract. That is a different construction from Atlanta and Miami, so its fit score and R&sup2; are not comparable with theirs. In Atlanta the Detailed model puts 275 of 316 tracts just past the cutoff (|t| up to 2.38); results that close to the line can move across it when inputs change slightly, so read them as a county-wide pattern.</p>
+
+    <h3>What "statistically significant" means here</h3>
+    <p>A result is called significant when its test statistic is beyond |t| &gt; 1.96. In plain words: if there were truly no link, a t that large would turn up by chance about 1 time in 20. It is a property of the model's math. It does not mean the link is large, that one thing causes another, or that our measurements are right (validation checks the measurements). Two cautions apply to every map. The tests are not corrected for the many tracts tested at once. And neighboring tracts resemble each other, which an ordinary regression does not account for: the residuals of the county-wide regressions are spatially clustered (Moran's I 0.13 in Atlanta, 0.14 in Miami, 0.29 in Los Angeles, all p &lt; 0.01). The story page therefore shows a spatial-error z-value and a spatial-lag z-value next to the ordinary t-value for every county-wide result, and marks a result as weaker when they disagree (these tests fix the standard errors only; they do not settle whether a link's sign survives a more flexible model, as Miami's green link shows) (this happens for Los Angeles, where the blue result is negative in every model but clear only in some); the local (GWR and MGWR) t-values in the maps are not adjusted this way, so read them as a guide to where a pattern is stronger, not as exact tests.</p>
+
+    <h3>Honest limits</h3>
+    <ul>
+      <li><b>Blue space (2023).</b> Green space is the population-weighted greenery within 500 m of residents. Blue space is measured the same way: population-weighted open water within 500 m, where water is the Open Water class of the USGS Annual National Land Cover Database for 2023 (Annual NLCD), and population is WorldPop 2023. It is zero in 49% of Atlanta, 32% of Miami and 89% of Los Angeles tracts. A second water map (Sentinel-2 satellite water index within 500 m, which can also flag shadows and dark surfaces) agrees only partly: correlation 0.30 in Atlanta, 0.89 in Miami and 0.82 in Los Angeles, rank correlation only 0.15, 0.36 and 0.17. Both maps were checked against aerial imagery (see the next note), so blue results are shown with care and are strongest as a pattern in Miami.</li>
+      
+      <li><b>Distress data are estimates.</b> CDC PLACES and 500 Cities do not count people tract by tract. They combine a national health survey with Census data in a statistical model to estimate each tract. CDC notes that its model uses age, sex, race and ethnicity, education and poverty, so some links with education and income are partly built in. Smoking and binge drinking come from CDC PLACES as well and are the same kind of estimate, so the outcome and two of the covariates share inputs. Read sizes as patterns, not as measured effects, and read differences between releases (2015 to 2017 versus 2023) as levels, not a trend.</li><li><b>Tract shapes:</b> official 2020 Census cartographic boundary tracts (1:500,000, simplified for the web) for Fulton County GA, Miami-Dade County FL and Los Angeles County CA. Every tract in the data has its own shape. Dark gray tracts have no data in the study shown. Tracts with fewer residents per square mile are drawn fainter so large rural or park tracts do not dominate.</li><li><b>Basemaps:</b> Esri Dark and Light Gray Canvas (default; see the credits page for terms), USGS The National Map topographic and imagery layers (U.S. government public-domain data), OpenStreetMap streets (&copy; OpenStreetMap contributors, ODbL), or none. If a background service does not answer, the map says so and shows a plain background; the data is not affected.</li><li><b>Outlines:</b> 2023 and Compare use real county boundaries (US Census cartographic boundaries). The 2015 to 2017 national view uses Li et al. Global Urban Boundary polygons for the three focus cities, simplified for the web.</li><li><b>Significance.</b> Local significance is |t| &gt; 1.96, uncorrected for multiple tests and for similarity between neighboring tracts (see below).</li>
+      <li><b>Color.</b> Green and blue space layers use one scale in every view: color is the strength of evidence (t-statistic), gray means not significant (|t| &le; 1.96). Coefficients are per 1 standard deviation of exposure and appear on click.</li>
+      <li><b>Local model fit (R²)</b> is high almost everywhere because each local model fits its own neighborhood closely. It is not evidence that green or blue space explains distress. It is not exported for the Detailed model.</li>
+      <li><b>Summer heat</b> is available for 2023 only. Mean summer surface temperature: Atlanta 37.3, Miami 41.5, Los Angeles 46.1 °C.</li>
+      <li>Blue space was checked against aerial photographs at 920 random points (700 across the three counties plus 220 more in Miami). Where the national land-cover map shows open water, it was water about 95% of the time; where only the satellite water index showed water, it almost never was. The land-cover map misses much of the water people live near (population-weighted recall about 0.08). Both maps miss small ponds, and in Los Angeles shoreline cells were often unclear. Treat blue as a pattern, not a finding.</li>
+    </ul>
+    <h3>Related</h3>
+    <ul>
+      <li><a href="https://storymaps.arcgis.com/stories/a92f7a85befd41d6bc0cab56ae9d6f62" target="_blank" rel="noopener">The first study's StoryMap</a></li>
+      <li><a href="https://sciforum.net/paper/34255" target="_blank" rel="noopener">Paper 2a conference abstract (Sciforum)</a></li>
+      <li><a href="../credits.html">Credits &amp; licenses</a></li>
+      <li><a href="../index.html">Back to the story</a></li>
+    </ul>
+  </div>
+</div>
+
+<script src="maplibre-gl.js"></script>
+<script src="app.js?v=22"></script>
+</body>
+</html>

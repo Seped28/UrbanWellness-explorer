@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>UrbanWellness: Does Nature Go With Better Mental Health?</title>
+<meta name="description" content="A tract-level look at how green space and blue space relate to mental health across American cities, and how the answer changes from place to place.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css?v=22">
+</head>
+<body>
+
+<nav id="nav">
+  <span class="nav-mark">UrbanWellness</span>
+  <div class="nav-links">
+    <a href="#act1">I</a><a href="#decode">Decode</a><a href="#act2">II</a><a href="#air">Air</a><a href="#heat">Heat</a><a href="#act3">III</a>
+    <a href="explorer/index.html" class="nav-cta">Open the explorer</a>
+  </div>
+</nav>
+
+<section id="hero">
+  <!-- The video contains NO text. All words come from the HTML below, so nothing can double up. -->
+  <video muted playsinline preload="auto" id="heroVideo" poster="assets/cover_real_poster.jpg">
+    <source src="assets/cover_real.mp4" type="video/mp4">
+  </video>
+  <div class="hero-overlay"></div>
+  <div class="hero-text">
+    <!-- Earlier headline, if you want it back: Does green space help the mind? / It depends on where you stand. -->
+    <h1>Does nature go with better mental health?<span class="soft">It depends on where you stand.</span></h1>
+    <p>185 U.S. cities, about 17,900 census tracts a year. Then 3,460 census tracts in three of them.</p>
+    <a href="#act1" class="scroll-cue">Scroll to begin ↓</a>
+  </div>
+</section>
+
+<section id="act1" class="act">
+  <div class="act-label">Act I</div>
+  <h2>From the whole city to every tract</h2>
+  <p class="lede">The first study looked at nature city by city. The newer work looks at every census tract.</p>
+  <div class="prose">
+    <p>In 2026 we published a study of 185 U.S. cities using data from 2015 to 2017. It asked one simple question: where there is more nature around, green space and blue space, do people report better mental health? Averaged across census tracts, the estimated share of adults saying their mental health was often bad was 13.2% in the 2015 release, 13.4% in 2016 and 14.2% in 2017. Because each year is a separate model estimate, read that as a difference in levels, not a confirmed trend. These shares are CDC small-area estimates, built from a national health survey and Census data, so each tract's value is a modeled estimate, not a head count.</p>
+  </div>
+</section>
+
+<div class="photo-band" data-src="assets/photos/skyline-park.jpg" data-credit="">
+  <img alt="A city skyline behind a park"><figcaption>A city is many neighborhoods.</figcaption>
+</div>
+
+<figure class="video-frame">
+  <video muted loop playsinline preload="metadata" data-autoplay poster="assets/p1_distress_rising_poster.jpg"><source src="assets/p1_distress_rising.mp4" type="video/mp4"></video>
+  <figcaption>Each dot is a mapped location from the first study, colored by how many adults there said their mental health was often bad. Averages are across all census tracts in each year.</figcaption>
+</figure>
+
+<section class="act" style="border-top:none;padding-top:10px">
+  <div class="prose">
+    <div class="stat-row">
+      <div class="stat"><b>13.2%</b><span>2015 average</span></div>
+      <div class="stat"><b>13.4%</b><span>2016 average</span></div>
+      <div class="stat"><b>14.2%</b><span>2017 average</span></div>
+    </div>
+    <p>The same 17,737 census tracts appear in all three years. In the paper's national models, more green space went with slightly less distress and more blue space with slightly more. Both effects were small next to smoking, education and income.</p>
+    <p>A local model, which lets the answer change from place to place, found a significant local result at most tracts. <b>Green space:</b> 85%, 91% and 85% of tracts were significant (2015, 2016, 2017). Of those, 64%, 69% and 73% pointed toward <em>more</em> distress with more green space. <b>Blue space:</b> 82%, 90% and 70% of tracts were significant, and 83%, 72% and 55% of those pointed toward more distress. A typical step in blue space went with about 0.27, 0.13 and 0.08 more people per 100 in distress in the three yearly models. These are small numbers, and because each year uses a different CDC model release and one blue value per city, the differences between years should not be read as a trend.</p>
+    <p><b>What the first study showed.</b> Across 185 U.S. cities, the link between nature and mental distress depends on the place and the year. That is why the second study measures green and blue space for every census tract, tests green and blue space tract by tract, and reports how big each effect is, not only whether it is significant. Its 2023 results are a pilot for the 2015 to 2023 panel now in preparation.</p>
+  </div>
+</section>
+
+<section id="decode" class="act">
+  <div class="act-label">Before Act II</div>
+  <h2>What is "a coefficient"?</h2>
+  <div class="prose">
+    <p>Think of it as a see-saw. On one side: how much of something a place has, such as green space or smoking. On the other side: how many people there say their mental health is often bad. The coefficient just tells us which way the see-saw tips, and by how much, once we've already accounted for the other factors.</p>
+    <p>It does not tell us that anything <em>causes</em> anything. It only tells us what tends to go together.</p>
+  </div>
+  <div id="decoder">
+    <h3>Try it yourself</h3>
+    <p class="sub">Pick a study, then one thing to change. See what tends to go with it.</p>
+    <div class="tabgroup"><span class="tglabel">First study, U.S. cities</span>
+    <div class="tabs" id="dTabs"><button data-c="2015" class="on">2015</button><button data-c="2016">2016</button><button data-c="2017">2017</button></div></div>
+    <div class="tabgroup"><span class="tglabel">Second study, 2023 counties</span>
+    <div class="tabs" id="dTabs2"><button data-c="atlanta">Atlanta</button><button data-c="miami">Miami</button><button data-c="la">Los Angeles</button></div></div>
+    <div class="factor-picker">
+      <label for="factorSelect">What changes?</label>
+      <select id="factorSelect"></select>
+    </div>
+    <div class="slider-row">
+      <span>Change by</span>
+      <input type="range" id="factorSlider" min="0.5" max="2" step="0.5" value="1">
+      <output id="factorOut"></output>
+    </div>
+    <div class="decoder-result" id="decoderResult"></div>
+    <p id="decoderSentence"></p>
+    <p id="decoderBadge" class="fine" style="margin-top:-6px"></p>
+    <p id="decoderContext" class="fine"></p>
+    <p class="fine" id="decoderFine"></p>
+  </div>
+</section>
+
+<div class="photo-trio" id="trio">
+  <figure data-src="assets/photos/atl-canopy.jpg" data-credit=""><img alt="Tree-canopied Atlanta street"><figcaption>Atlanta</figcaption></figure>
+  <figure data-src="assets/photos/mia-waterfront.jpg" data-credit=""><img alt="Miami waterfront"><figcaption>Miami</figcaption></figure>
+  <figure data-src="assets/photos/la-river.jpg" data-credit=""><img alt="Los Angeles River channel"><figcaption>Los Angeles</figcaption></figure>
+</div>
+
+<section class="wrap" style="padding-top:0"><figure><img src="assets/fig3_effect_sizes.png?v=22" alt="Effect size of each factor, in people per 100, for one typical step" loading="lazy">
+    <figcaption>How big is each factor? One typical step (one standard deviation) of each factor, in people per 100 reporting frequent mental distress. In every panel, smoking is the largest, then education, income and (in 2023) binge drinking. Green and blue space are smaller and change from place to place. In the first study a bar is solid only if it is also clear when each city is counted once. These are associations from OLS models, not causes. Distress, smoking and binge drinking are tract-level estimates rather than counts, and CDC builds its distress estimates partly from education and poverty, so sizes are best read as patterns.</figcaption></figure></section>
+<section id="act2" class="act">
+  <div class="act-label">Act II</div>
+  <h2>Same question, three cities, three different answers</h2>
+  <div class="prose">
+    <p>We looked at the newest data we could get, from 2023: every census tract in three counties (Fulton County for Atlanta, Miami-Dade, and Los Angeles County), 3,460 tracts in all. We ran each county on its own, with three models: OLS (one number per county), Simple (GWR, one scale for every factor) and Detailed (MGWR, each factor gets its own scale). This work has been accepted for presentation at ECAS 8. Every number here comes from the model output. The 2023 distress values are CDC PLACES estimates of the same kind as the first study's.</p>
+    <p>How far a model has to look around each tract to make an estimate is itself a result. In Atlanta, the detailed model settled on a county-wide scale for green space, so green space acts almost like one number for the whole county.</p>
+  </div>
+</section>
+
+
+
+<section class="act" style="border-top:none;padding-top:10px">
+  <div class="prose">
+    <p>Now look at the map. In Atlanta both models put green space on the "more green space, less distress" side. The simple model finds 127 of 316 tracts statistically significant, all toward less distress. The detailed model finds 275, also all toward less distress, but only just (|t| between 1.92 and 2.38), with nearly the same size everywhere (from −0.25 to −0.20 per standard deviation), so it describes a county-wide pattern more than a local one. Results this close to the cutoff can move across it when the inputs change slightly. In Miami the simple model finds 94 of 691 tracts significant, and they split: 40 toward more distress and 54 toward less. The detailed model finds 154, all toward less distress. The county-wide regression tells a different story for green space: about −0.62 people per 100 per standard deviation in Atlanta (detailed model: −0.22) and +0.22 in Miami (detailed model: −0.04). So the size, and in Miami even the sign, depends on how much local variation the model is allowed.</p>
+  </div>
+  <figure><img src="assets/fig1_local_greenex_coefficients.png?v=22" alt="Map showing where green space links to less or more distress, for Atlanta, Miami and Los Angeles" loading="lazy">
+    <figcaption>How green space relates to distress, tract by tract, 2023, simple model. Blue: significantly less distress with more green space. Orange: significantly more. Gray: not significant. In Los Angeles, blue space is a single county-wide term and only green space varies by tract. Sparsely populated tracts are drawn fainter.</figcaption></figure>
+  <div class="prose">
+    <p>Los Angeles has 2,453 tracts, by far the most of the three. The simple model finds 490 of them significant for green space: 150 pointing to more distress with more green space and 340 to less. Blue space is zero in 89% of Los Angeles tracts, and a local model that let blue space vary by tract became numerically unstable. So for Los Angeles blue space is entered as one county-wide term (about 0.04 fewer people per 100 per standard deviation). It sits right at the cutoff in the standard test (t = −2.0), is clear in the spatial-error model and not in the spatial-lag model, and rests on a few tracts: without the 25 with the most water there is no clear link. Only green space varies by tract. The detailed model could not be fit for Los Angeles.</p>
+    <p>By the model-fit score (AICc, lower is better), the simple model is slightly better in Atlanta (1061.3 against 1066.6 for the detailed model), and the detailed model is strongly preferred in Miami (1068.2 against 1114.6). In Atlanta the detailed model chose the whole county as the reach for green space, blue space, drinking and education (315 of 316 tracts), and a much smaller reach for smoking (64) and income (56). In Miami green space is read over 180 nearest tracts and blue space over 212. The gap between the two reaches does not point the same way in every county, so we do not claim that green and blue space act at different scales.</p>
+  </div>
+  
+</section>
+
+<section id="air" class="act" style="border-top:none;padding-top:10px">
+  <div class="act-label">Is it the air?</div>
+  <h2>Fine particles (PM2.5)</h2>
+  <div class="prose">
+    <p>The paper's abstract asks whether a pathway through the air could explain the green-space link. So we added fine particles, PM2.5, to the same distress models. PM2.5 comes from a satellite-based map (SatPM V6.NA.01, about 1 km grid, 2023). In each county, we put green space exposure beside PM2.5 for every tract.</p>
+  </div>
+</section>
+
+<figure class="video-frame">
+  <video muted loop playsinline preload="metadata" data-autoplay poster="assets/pm25_air_test_poster.jpg"><source src="assets/pm25_air_test.mp4" type="video/mp4"></video>
+  <figcaption>Left: green space exposure. Right: PM2.5 compared with the county median (blue cleaner, orange dirtier), 2023. Across tracts, green space and PM2.5 are barely related: r = -0.00 in Atlanta, -0.14 in Miami and 0.04 in Los Angeles. The last card shows the result: adding PM2.5 to the distress model changed no green or blue label in any county. This is a pattern across tracts, not a cause.</figcaption>
+</figure>
+
+<section class="act" style="border-top:none;padding-top:10px">
+  <div class="prose">
+    <p>Read this carefully. It gives no support for an air-quality pathway at this scale, and it does not rule one out. PM2.5 varies very little between neighboring tracts here (standard deviation 0.4 µg/m³ in Atlanta, 0.5 in Miami, 1.3 in Los Angeles), and the grid is about 1 km, so a tract-level air effect would be hard to detect. A second PM2.5 product gives a different pattern, which is why the two are never combined. In the explorer, switch on <b>Fine particles</b> or <b>Fine particles vs county median</b> to see the tract pattern.</p>
+  </div>
+</section>
+
+<div id="heat" class="photo-band" data-src="assets/photos/heat-street.jpg" data-credit="">
+  <img alt="A sunlit paved street beside a shaded park"><figcaption>Heat is the other side of the same question: some ground runs hotter than the ground next to it.</figcaption>
+</div>
+
+<figure class="video-frame">
+  <video muted loop playsinline preload="metadata" data-autoplay poster="assets/heat_green_swipe_poster.jpg"><source src="assets/heat_green_swipe.mp4" type="video/mp4"></video>
+  <figcaption>Green space exposure runs opposite to summer surface temperature in every county (2023): r = -0.74 in Atlanta, -0.56 in Miami, -0.51 in Los Angeles. Average summer surface temperature: 37.3, 41.5 and 46.1 °C. Hotter tracts also report more distress (r = 0.22, 0.21, 0.47). After allowing for income, education and blue space, each 10 more percentage points of green space goes with a summer surface about 2.5 °C (Atlanta), 1.3 °C (Miami) and 1.0 °C (Los Angeles) cooler. Adding surface temperature to the distress models did not weaken the green space link in any county, so heat does not explain it. This is a pattern across tracts, not a cause: income and housing differ across the same tracts.</figcaption>
+</figure>
+
+<section class="act" style="border-top:none;padding-top:10px">
+  <div class="prose">
+    <p>Blue space is measured as open water (Annual NLCD 2023, from USGS) within 500 m of residents, weighted by population the same way as green space. Most tracts have none: it is zero in 49% of Atlanta, 32% of Miami and 89% of Los Angeles tracts. A second, satellite-based water map (a water index, which can also flag shadows and dark surfaces) agrees only partly: the correlation across tracts is 0.30 in Atlanta, 0.89 in Miami and 0.82 in Los Angeles, and by rank only 0.15, 0.36 and 0.17. In Miami, more water within 500 m goes with less distress (simple model: 123 of 155 significant tracts toward less distress; detailed model: 255 of 265; county-wide t = −4.2). In Atlanta nothing is clear. We checked both water maps against aerial photographs at 920 random points (700 across the three counties, plus 220 more in Miami). Where the national land-cover map shows open water it was water about 95% of the time, but it misses water that people live near (population-weighted recall about 0.08, mostly small ponds, canals and shoreline). The satellite water index was almost never right where it showed water. So the land-cover map is the main blue measure, the index is a sensitivity check, and blue space is a pattern to watch, not a finding. The county-wide regressions are also run as spatial-error and spatial-lag models (see the decoder). The local maps are not adjusted this way, so read them as a guide to where a pattern is stronger, not as exact tests.</p>
+  </div>
+  <a href="explorer/index.html" class="cta-button">Explore the tracts yourself →</a>
+  <a href="explorer/timelapse.html" class="cta-button" style="margin-left:10px">Watch the same tracts change →</a>
+</section>
+
+<section id="act3" class="act">
+  <div class="act-label">Act III</div>
+  <h2>Does this hold everywhere?</h2>
+  <div class="prose">
+    <p>We are now asking the same question everywhere in the country, using data from 2015 through 2023, county by county. That work is not finished yet, so we are not sharing numbers that could still change. What follows is just the question, and an invitation to come back for the answer.</p>
+  </div>
+</section>
+
+<figure class="video-frame">
+  <video muted playsinline preload="metadata" data-autoplay poster="assets/conus_pullback_poster.jpg"><source src="assets/conus_pullback.mp4" type="video/mp4"></video>
+  <figcaption>Same question. Every county. Coming.</figcaption>
+</figure>
+
+<section class="act" style="border-top:none;padding-top:10px">
+  <div class="prose">
+    <p>Where this goes next: a tool that turns these results into estimates for a specific neighborhood, and a lookup that lets a resident check their own block against the nearest park and mental health resource. Both are still ahead of us.</p>
+  </div>
+</section>
+
+<footer id="pageFooter">
+  <p>Full methodology and validation are in the papers, not repeated here.</p>
+  <p><a href="https://storymaps.arcgis.com/stories/a92f7a85befd41d6bc0cab56ae9d6f62" target="_blank" rel="noopener">Paper 1</a> · Paper 2a, accepted at ECAS 8 · Paper 2b, in progress</p>
+</footer>
+<div class="credits" id="credits">Second study (Paper 2a), conference abstract: <a href="https://sciforum.net/paper/34255" target="_blank" rel="noopener">Sciforum</a>. Data: CDC PLACES and 500 Cities, U.S. Census Bureau, USGS (Annual NLCD, Landsat, NAIP, The National Map), WorldPop, Copernicus Sentinel, Li et al. Global Urban Boundary, Natural Earth. Full sources, citations and licenses: <a href="credits.html">Credits &amp; licenses</a>.</div>
+
+<script src="story.js?v=22"></script>
+</body>
+</html>

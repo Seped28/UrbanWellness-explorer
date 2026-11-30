@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Same tracts, four snapshots | UrbanWellness</title>
+<link rel="stylesheet" href="maplibre-gl.css">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{--bg:#0e1214;--ink:#f4f2ea;--mut:#9aa3a6;--blue:#2d9bd6;--grey:#5b6468;--coral:#ef6a3a}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+#map{position:absolute;inset:0}
+.glass{position:absolute;background:rgba(14,18,20,.8);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px 20px}
+#left{top:18px;left:18px;width:350px;max-height:calc(100% - 36px);overflow:auto;scrollbar-width:thin;scrollbar-color:#8a9396 transparent}#left::-webkit-scrollbar{width:8px}#left::-webkit-scrollbar-thumb{background:#8a9396;border-radius:4px}
+h1{font-family:Newsreader,serif;font-size:27px;line-height:1.1;margin:0 0 8px}
+p{font-size:13px;line-height:1.5;color:#cfd3d1;margin:8px 0}.mut{color:var(--mut);font-size:11.5px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid rgba(255,255,255,.25);background:transparent;color:var(--ink);padding:6px 12px;border-radius:99px;font:600 12px Inter,system-ui,sans-serif;cursor:pointer}
+.chip.on{background:var(--ink);color:#111}.chip:disabled{opacity:.35;cursor:not-allowed}
+#year{font-family:Newsreader,serif;font-size:60px;line-height:1;margin:4px 0 0}
+#study{font-size:12px;color:var(--mut);margin-bottom:6px}
+#bar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:8px 0 4px}#bar i{display:block;transition:width .6s}
+.leg{display:flex;gap:12px;font-size:11.5px;flex-wrap:wrap;margin:4px 0}.leg b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+#dock{left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:14px;align-items:center;padding:12px 18px}
+#play{width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:#111;font-size:16px;cursor:pointer}
+.stop{background:none;border:0;color:var(--mut);font:600 13px Inter,system-ui,sans-serif;cursor:pointer;padding:6px 10px;border-bottom:2px solid transparent}.stop.on{color:var(--ink);border-color:var(--coral)}
+.mini svg{display:block}a.back{color:var(--mut);font-size:12px;text-decoration:none}
+@media(max-width:800px){#left{width:calc(100% - 36px);max-height:46%}#dock{width:calc(100% - 36px);overflow:auto}}
+.maplibregl-ctrl-attrib,.maplibregl-ctrl-attrib-inner{color:#222!important}.maplibregl-ctrl-attrib a{color:#0b5c85!important}
+</style></head><body>
+<div id="map"></div>
+<div id="left" class="glass">
+  <a class="back" href="../index.html">&larr; Story</a> &nbsp;&middot;&nbsp; <a class="back" href="index.html">Explorer</a>
+  <h1>Same tracts.<br>Four snapshots.</h1>
+  <p>Each shape is a census tract that appears in both studies. Color shows whether, in that snapshot, more <span id="lw">green</span> space went with <b style="color:var(--blue)">significantly less</b> distress, <b style="color:var(--coral)">significantly more</b>, or <b style="color:#aab">no significant link</b>.</p>
+  <div class="row" id="cities"></div>
+  <div class="row"><button class="chip on" data-l="g">Green space</button><button class="chip" data-l="b">Blue space</button></div>
+  <div class="row" id="mrow"><button class="chip on" data-m="gwr">2023: Simple (GWR)</button><button class="chip" data-m="mgwr">2023: Detailed (MGWR)</button></div>
+  <div class="row"><button class="chip" id="b3d">3D: height = distress level</button></div>
+  <div id="year">2015</div><div id="study"></div>
+  <div id="bar"></div><div class="leg"><span><b style="background:var(--blue)"></b><span id="n0"></span> less</span><span><b style="background:var(--grey)"></b><span id="n1"></span> none</span><span><b style="background:var(--coral)"></b><span id="n2"></span> more</span><span id="n3wrap" style="display:none"><b style="background:#2b3236;border:1px solid #7a8488"></b><span id="n3"></span> not estimated</span></div>
+  <p id="chg" style="font-weight:600"></p>
+  <p id="fmd" style="font-size:12.5px;line-height:1.5"></p>
+  <p class="mut" id="note"></p><p id="bmMsg" style="color:#E8A33D;font-size:12px;margin:6px 0"></p><p class="mut" style="font-size:11.5px"><a href="../credits.html" style="color:#6fb7d3">Credits &amp; licenses</a></p>
+</div>
+<div id="dock" class="glass"><button id="play" aria-label="Play">&#9654;</button><div id="stops"></div><div class="mini" id="mini"></div></div>
+<script src="maplibre-gl.js"></script>
+<script>
+const V="?v=22", YRS=["2015","2016","2017","2023"], COL=["#2d9bd6","#5b6468","#ef6a3a","#2b3236"]; let K=200, BB=null;
+const CITY={atlanta:["Atlanta","Fulton County"],miami:["Miami","Miami-Dade County"],la:["Los Angeles","Los Angeles County"]};
+const NB={atlanta:"DeKalb County, 202 tracts",miami:"Broward County, 415 tracts; Palm Beach County, 364",la:"other counties"};
+const S={city:"miami",l:"g",m:"gwr",i:0,play:false,t:null,d3:false}; let map,D={},POLY={},CO,UA,FS={},rows=[];
+const cls=(v,s)=>s==null||v==null?3:(s?(v>0?2:0):1);   // 3 = no local estimate (not the same as "not significant")
+function build(){
+  const d=D[S.city], by={}; ["2015","2016","2017"].forEach(y=>{by[y]={};d[y].points.forEach(p=>by[y][p.id]=p)});
+  const k=S.l, kg=S.m==="gwr"?k:k+"m";
+  rows=d["2023"].points.filter(p=>by["2015"][p.id]&&by["2016"][p.id]&&by["2017"][p.id]&&POLY[S.city].poly[p.id]).map(p=>{
+    const c=["2015","2016","2017"].map(y=>cls(by[y][p.id][k],by[y][p.id][k+"_sig"])); c.push(cls(p[kg],p[kg+"_sig"]));
+    const f=["2015","2016","2017"].map(y=>by[y][p.id].fmd); f.push(p.fmd);
+    return {id:p.id,c,f}});
+  const P=POLY[S.city];
+  const xy=[]; rows.forEach(r=>JSON.stringify(P.poly[r.id].coordinates).replace(/\[(-?\d+\.?\d*),(-?\d+\.?\d*)\]/g,(_,x,y)=>{xy.push([+x,+y]);return ""}));
+  const xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1]); BB=[[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]];
+  const kmx=(BB[1][0]-BB[0][0])*111*Math.cos(BB[0][1]*Math.PI/180), kmy=(BB[1][1]-BB[0][1])*111; K=Math.hypot(kmx,kmy)*1000*0.0055;
+  const gj={type:"FeatureCollection",features:rows.map(r=>({type:"Feature",geometry:P.poly[r.id],properties:{c0:r.c[0],c1:r.c[1],c2:r.c[2],c3:r.c[3],f0:r.f[0],f1:r.f[1],f2:r.f[2],f3:r.f[3]??0,dens:P.dens[r.id]??1000}}))};
+  map.getSource("t").setData(gj); mini(); frame(S.i);
+}
+const counts=i=>{const n=[0,0,0,0];rows.forEach(r=>n[r.c[i]]++);return n};
+function frame(i){
+  S.i=i; const n=counts(i),T=rows.length;
+  const ex=["match",["get","c"+i],0,COL[0],2,COL[2],3,COL[3],COL[1]];
+  map.setPaintProperty("fill","fill-color",ex); map.setPaintProperty("ext","fill-extrusion-color",ex); map.setPaintProperty("ext","fill-extrusion-height",["*",["max",0,["-",["get","f"+i],6]],K]);
+  document.getElementById("year").textContent=YRS[i];
+  document.getElementById("study").textContent=i<3?"Study 1 · national GWR":"Study 2 · tract-level exposure · "+(S.m==="gwr"?"Simple (GWR)":"Detailed (MGWR)");
+  document.getElementById("bar").innerHTML=n.map((v,j)=>`<i style="width:${v/T*100}%;background:${COL[j]}"></i>`).join("");
+  n.forEach((v,j)=>document.getElementById("n"+j).textContent=v.toLocaleString()); document.getElementById("n3wrap").style.display=n[3]>0?"":"none";
+  let ch=0; if(i>0) rows.forEach(r=>{if(r.c[i]!==r.c[i-1]&&r.c[i]!==3&&r.c[i-1]!==3)ch++});
+  document.getElementById("chg").textContent=i===0?`${T.toLocaleString()} tracts shown (those present in all four snapshots).`:`${ch.toLocaleString()} of ${T.toLocaleString()} tracts changed color since ${YRS[i-1]}${i===3?" (different study, so read with care)":""}.`;
+  const avg=(rows.reduce((a,r)=>a+(r.f[i]||0),0)/rows.filter(r=>r.f[i]!=null).length).toFixed(2);
+  document.getElementById("fmd").innerHTML=`<b>Average frequent mental distress in these tracts, ${YRS[i]}:</b> ${avg}%${S.d3?" (3D height shows each tract's own value)":""}. <span class="mut">2015 to 2017: CDC 500 Cities. 2023: CDC PLACES, a different release, so compare levels with care.</span>`;
+  document.querySelectorAll(".stop").forEach((b,j)=>b.classList.toggle("on",j===i));
+  const cur=document.getElementById("cur"); if(cur) cur.setAttribute("x",6+i*62);
+}
+function mini(){const T=rows.length;let h='<svg width="250" height="38">';for(let i=0;i<4;i++){const n=counts(i);let x=6+i*62,y=2;n.forEach((v,j)=>{const hh=v/T*30;h+=`<rect x="${x}" y="${y}" width="50" height="${hh}" fill="${COL[j]}"/>`;y+=hh})}h+=`<rect id="cur" x="${6+S.i*62}" y="0" width="50" height="34" fill="none" stroke="#fff" stroke-width="1.5" rx="2"/></svg>`;document.getElementById("mini").innerHTML=h}
+function bounds(city){const b=[];JSON.stringify(CO.features.find(f=>f.properties.city===city).geometry.coordinates).replace(/\[(-?\d+\.?\d*),(-?\d+\.?\d*)\]/g,(_,x,y)=>{b.push([+x,+y]);return""});const xs=b.map(p=>p[0]),ys=b.map(p=>p[1]);return[[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]]}
+function view(){map.fitBounds(BB||bounds(S.city),{padding:{top:40,bottom:130,left:390,right:40},pitch:S.d3?58:0,bearing:S.d3?-18:0,duration:1600})}
+function set3d(on){S.d3=on;document.getElementById("b3d").classList.toggle("on",on);map.setLayoutProperty("fill","visibility",on?"none":"visible");map.setLayoutProperty("ext","visibility",on?"visible":"none");frame(S.i);view()}
+async function setCity(c){
+  S.city=c; if(!D[c]){D[c]=await (await fetch(`data/compare_${c}.json`+V)).json(); const tr=await (await fetch(`data/tracts_${c}.geojson`+V)).json(); POLY[c]={tr,poly:{},dens:{}}; tr.features.forEach(f=>{POLY[c].poly[f.properties.id]=f.geometry;POLY[c].dens[f.properties.id]=f.properties.dens});Object.entries(tr.legacy||{}).forEach(([k,g])=>{if(!POLY[c].poly[k])POLY[c].poly[k]=g})}
+  map.getSource("ua").setData({type:"FeatureCollection",features:UA.features.filter(f=>f.properties.city===c)});
+  map.getSource("base").setData(POLY[c].tr);
+  map.getSource("co").setData({type:"FeatureCollection",features:CO.features.filter(f=>f.properties.city===c)});
+  document.getElementById("mrow").querySelector('[data-m=mgwr]').disabled=(c==="la"); if(c==="la"&&S.m==="mgwr"){S.m="gwr";setM()}
+  const f=FS[c], n1=D[c]["2015"].n, n3=D[c]["2023"].n;
+  document.getElementById("note").innerHTML=`<b>How to read the empty parts.</b> Dark shapes are tracts with no data in the snapshot shown. Study 1 only has tracts the CDC 500 Cities project reports (${n1.toLocaleString()} of this county's ${n3.toLocaleString()}). Study 2 modeled only this county by design; the 2023 distress file also has neighboring counties (${NB[c]}). Orange tint = 2020 Census urban area (${f.urban_share_of_county_pct}% of the county). In Study 1 the results come from one national model per year, so tracts in a city often change color together. Significance is |t| &gt; 1.96, not corrected for multiple tests or for similarity between neighboring tracts. Distress values are CDC model-based estimates, so differences between releases are levels, not a trend. Very dark tracts labeled &ldquo;not estimated&rdquo; have no local result (blue space in Los Angeles, 2023, is one county-wide term).`;
+  document.querySelectorAll("#cities .chip").forEach(b=>b.classList.toggle("on",b.dataset.c===c));
+  build(); view();
+}
+function setM(){document.querySelectorAll("#mrow .chip").forEach(b=>b.classList.toggle("on",b.dataset.m===S.m))}
+function play(on){S.play=on;document.getElementById("play").innerHTML=on?"&#10074;&#10074;":"&#9654;";clearInterval(S.t);if(on)S.t=setInterval(()=>frame((S.i+1)%4),2600)}
+map=new maplibregl.Map({container:"map",style:{version:8,sources:{bm:{type:"raster",tiles:["https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}"],tileSize:256,maxzoom:15,attribution:'<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">USGS The National Map</a>'}},layers:[{id:"bm",type:"raster",source:"bm",paint:{"raster-saturation":-0.55,"raster-brightness-max":0.62,"raster-contrast":0.1}}]},center:[-98,39],zoom:3,attributionControl:false}); map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'Tract boundaries: U.S. Census Bureau &middot; <a href="../credits.html" target="_blank" rel="noopener">Credits &amp; licenses</a>'}),"bottom-right");
+let bmOk=0,bmBad=0,bmDone=false;
+map.on("data",e=>{if(e.sourceId==="bm"&&e.tile)bmOk++});
+map.on("error",e=>{if(!bmDone&&e.sourceId==="bm"){bmBad++;if(bmBad>=6&&bmOk===0){bmDone=true;try{map.setLayoutProperty("bm","visibility","none")}catch(_){}
+ const n=document.getElementById("bmMsg");if(n)n.textContent="The map background could not be loaded right now, so a plain background is shown. The data is not affected."}}});
+map.once("style.load",async()=>{
+  CO=await (await fetch("data/counties_focus.geojson"+V)).json(); UA=await (await fetch("data/urban_areas_focus.geojson"+V)).json(); FS=await (await fetch("data/fmd_summary.json"+V)).json();
+  const E={type:"FeatureCollection",features:[]}; ["ua","base","co","t"].forEach(id=>map.addSource(id,{type:"geojson",data:E}));
+  map.addLayer({id:"ua",type:"fill",source:"ua",paint:{"fill-color":"#e8a33d","fill-opacity":.09}});
+  map.addLayer({id:"base",type:"fill",source:"base",paint:{"fill-color":"#1d2528","fill-opacity":.9,"fill-outline-color":"rgba(255,255,255,0.07)"}});
+  const dop=["interpolate",["linear"],["get","dens"],0,.22,400,.55,3000,.95];
+  map.addLayer({id:"fill",type:"fill",source:"t",paint:{"fill-color":COL[1],"fill-opacity":dop,"fill-outline-color":"rgba(14,18,20,0.6)"}});
+  map.addLayer({id:"ext",type:"fill-extrusion",source:"t",layout:{visibility:"none"},paint:{"fill-extrusion-color":COL[1],"fill-extrusion-height":0,"fill-extrusion-opacity":.93}});
+  map.addLayer({id:"co",type:"line",source:"co",paint:{"line-color":"#f4f2ea","line-opacity":.55,"line-width":1.4}});
+  document.getElementById("cities").innerHTML=Object.keys(CITY).map(c=>`<button class="chip" data-c="${c}">${CITY[c][0]}</button>`).join("");
+  document.getElementById("stops").innerHTML=YRS.map((y,j)=>`<button class="stop" data-i="${j}">${y}</button>`).join("");
+  document.querySelectorAll("#cities .chip").forEach(b=>b.onclick=()=>setCity(b.dataset.c));
+  document.querySelectorAll(".stop").forEach(b=>b.onclick=()=>{play(false);frame(+b.dataset.i)});
+  document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{S.l=b.dataset.l;document.querySelectorAll("[data-l]").forEach(x=>x.classList.toggle("on",x===b));document.getElementById("lw").textContent=S.l==="g"?"green":"blue";build()});
+  document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{if(b.disabled)return;S.m=b.dataset.m;setM();build()});
+  document.getElementById("b3d").onclick=()=>set3d(!S.d3);
+  document.getElementById("play").onclick=()=>play(!S.play);
+  await setCity("miami"); if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)) setTimeout(()=>play(true),1800);
+});
+</script></body></html>

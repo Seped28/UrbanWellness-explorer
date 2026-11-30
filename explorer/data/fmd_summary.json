@@ -1,0 +1,47 @@
+{
+ "atlanta": {
+  "tracts_modeled_2023": 316,
+  "modeled_with_2023_fmd": 316,
+  "mean_2023_all_modeled": 16.02,
+  "matched_tracts": 85,
+  "matched_mean": {
+   "2015": 12.56,
+   "2016": 12.72,
+   "2017": 13.09,
+   "2023": 17.27
+  },
+  "matched_with_2023": 85,
+  "urban_share_of_county_pct": 82,
+  "tract_centers_inside_urban_pct": 98
+ },
+ "miami": {
+  "tracts_modeled_2023": 691,
+  "modeled_with_2023_fmd": 691,
+  "mean_2023_all_modeled": 14.6,
+  "matched_tracts": 100,
+  "matched_mean": {
+   "2015": 16.01,
+   "2016": 14.22,
+   "2017": 16.05,
+   "2023": 16.13
+  },
+  "matched_with_2023": 100,
+  "urban_share_of_county_pct": 22,
+  "tract_centers_inside_urban_pct": 95
+ },
+ "la": {
+  "tracts_modeled_2023": 2453,
+  "modeled_with_2023_fmd": 2453,
+  "mean_2023_all_modeled": 16.71,
+  "matched_tracts": 1409,
+  "matched_mean": {
+   "2015": 13.28,
+   "2016": 12.95,
+   "2017": 13.17,
+   "2023": 17.19
+  },
+  "matched_with_2023": 1409,
+  "urban_share_of_county_pct": 33,
+  "tract_centers_inside_urban_pct": 96
+ }
+}
