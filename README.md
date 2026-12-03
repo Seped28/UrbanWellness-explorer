@@ -2,7 +2,7 @@
 
 Interactive explorer for tract-level green space, blue space, summer surface heat, PM2.5 and CDC PLACES frequent mental distress in three U.S. counties (Fulton GA, Miami-Dade FL, Los Angeles CA; 3,460 census tracts; 2023).
 
-**Live site:** {{https://seped28.github.io/UrbanWellness-explorer}}
+**Live site:** https://seped28.github.io/UrbanWellness-explorer
 
 ## What this is, and is not
 - A research demonstration of Paper 2a results. Everything shown is an association, not a cause.
